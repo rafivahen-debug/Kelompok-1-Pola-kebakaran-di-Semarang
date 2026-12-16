@@ -1,0 +1,87 @@
+# Pola Kebakaran di Kota Semarang 2021–2025
+
+Proyek kelompok mata kuliah Lab Sains Data (S1 Bisnis Digital FEB Undip). Proyek ini melihat di kecamatan mana kebakaran paling sering terjadi di Kota Semarang, bagaimana jumlahnya berubah dari tahun ke tahun, dan seberapa cepat kebakaran ditangani.
+
+## Latar belakang masalah
+
+Jumlah kebakaran di Kota Semarang naik tajam pada 2023: 489 kejadian, lebih dari tiga kali lipat dari 152 kejadian pada 2022. Setelah itu angkanya turun menjadi 341 (2024) dan 275 (2025), tetapi masih jauh di atas 2021–2022. Menurut Dinas Pemadam Kebakaran (Damkar), sebagian besar kebakaran 2023 terjadi di lahan kosong saat musim kemarau. Damkar juga menyebut bahwa dari 79 titik hidran di kota ini, hanya 10 yang berfungsi (pernyataan ke media, Januari 2026).
+
+Pertanyaan yang ingin dijawab:
+
+1. Kecamatan mana yang paling sering mengalami kebakaran, baik dalam jumlah kejadian maupun per 100.000 penduduk?
+2. Bagaimana tren kebakaran per tahun, dan apakah polanya sama di semua kecamatan?
+3. Berapa persen kebakaran yang baru tertangani lebih dari 15 menit, dan apakah ini membaik?
+4. Apakah kepadatan penduduk berkaitan dengan banyaknya kebakaran?
+
+## Sumber data
+
+| Data | Sumber |
+|---|---|
+| Jumlah kebakaran dan waktu tanggap per kecamatan, 2021–2025 | BPS Kota Semarang, tabel [Jumlah Kejadian Kebakaran dan Penanganan Kebakaran Menurut Kecamatan di Kota Semarang](https://semarangkota.bps.go.id/id/statistics-table/2/MzA2IzI=/jumlah-kejadian-kebakaran-dan-penanganan-kebakaran-menurut-kecamatan-di-kota-semarang.html) (sumber asli: Dinas Pemadam Kebakaran Kota Semarang) |
+| Luas wilayah, jumlah penduduk, dan kepadatan per kecamatan, 2025 | BPS Kota Semarang, tabel [Jumlah Penduduk Menurut Kecamatan, Luas Wilayah, dan Kepadatan Penduduk](https://semarangkota.bps.go.id/id/statistics-table/2/NDgjMg==/jumlah-penduduk-menurut-kecamatan--luas-wilayah--dan-kepadatan-penduduk--jiwa-km2-.html) |
+
+Rincian sumber, hasil pengecekan, dan catatan interpretasi ada di [`data/raw/SUMBER_DATA.md`](data/raw/SUMBER_DATA.md).
+
+Hal yang perlu diingat saat membaca data:
+
+- Data penduduk hanya tersedia untuk 2025, jadi `kebakaran_per_100rb_penduduk` untuk 2021–2024 hanyalah perkiraan.
+- Angka 2021–2022 jauh lebih rendah. Sebelum menyimpulkan bahwa kebakaran meningkat, perlu dicek apakah cara pencatatannya berubah.
+- `persen_lebih_15_menit` dibiarkan kosong jika jumlah kebakaran 0 (Mijen 2021), karena persentasenya tidak bisa dihitung.
+
+## Struktur folder
+
+```
+.
+├── data/
+│   ├── raw/          # data mentah dari BPS + SUMBER_DATA.md (jangan diubah)
+│   └── processed/    # hasil olah dari src/olah_data.py
+│       ├── kebakaran_kecamatan.csv   # per kecamatan per tahun + penduduk & luas
+│       └── ringkasan_kota.csv        # total kota per tahun
+├── src/
+│   └── olah_data.py  # script pengolahan data
+├── analysis/         # notebook/analisis & interpretasi
+├── app.py            # dashboard Streamlit
+└── README.md
+```
+
+### Kolom `data/processed/kebakaran_kecamatan.csv`
+
+| Kolom | Arti |
+|---|---|
+| `tahun` | Tahun kejadian (2021–2025) |
+| `kecamatan` | Nama kecamatan (16 kecamatan) |
+| `jumlah_kebakaran` | Jumlah kejadian kebakaran |
+| `tertangani_kurang_15_menit` | Kebakaran yang ditangani dalam waktu kurang dari 15 menit |
+| `tertangani_lebih_15_menit` | Kebakaran yang ditangani lebih dari 15 menit |
+| `luas_km2` | Luas wilayah kecamatan (km²) |
+| `jumlah_penduduk` | Jumlah penduduk 2025 |
+| `kepadatan_jiwa_per_km2` | Kepadatan penduduk 2025 (jiwa/km²) |
+| `kebakaran_per_100rb_penduduk` | `jumlah_kebakaran / jumlah_penduduk × 100.000` |
+| `persen_lebih_15_menit` | `tertangani_lebih_15_menit / jumlah_kebakaran × 100` |
+
+`data/processed/ringkasan_kota.csv` berisi `tahun`, `jumlah_kebakaran`, `tertangani_kurang_15_menit`, `tertangani_lebih_15_menit`, dan `persen_lebih_15_menit` untuk seluruh Kota Semarang.
+
+## Cara menjalankan
+
+1. Clone repo ini dan masuk ke foldernya.
+2. Pasang library yang dibutuhkan:
+   ```bash
+   pip install pandas streamlit
+   ```
+3. Olah data mentah (hasilnya sudah ada di `data/processed/`; jalankan lagi bila data mentah berubah):
+   ```bash
+   python src/olah_data.py
+   ```
+   Script ini juga mengecek bahwa total per tahun sama dengan angka BPS (149, 152, 489, 341, 275) dan berhenti dengan pesan error bila tidak cocok.
+4. Jalankan dashboard:
+   ```bash
+   streamlit run app.py
+   ```
+
+## Pembagian tugas
+
+| Anggota | Tugas |
+|---|---|
+| Rafi | Menyiapkan data: mengumpulkan data BPS, membersihkan, dan mengolahnya (`data/`, `src/`) |
+| Fandi | Analisis & interpretasi (`analysis/`) |
+| Alfatiha | Dashboard Streamlit (`app.py`) |
