@@ -46,8 +46,13 @@ KOLOM_KOTA = [
 
 
 def persen(bagian: pd.Series, total: pd.Series) -> pd.Series:
-    """Persentase 1 desimal; kosong (NaN) bila total = 0 supaya tidak membagi dengan nol."""
-    hasil = bagian / total.where(total > 0) * 100
+    """Persentase 1 desimal.
+
+    Bila total = 0 (tidak ada kebakaran), hasilnya 0.0, bukan sel kosong:
+    tidak ada kebakaran yang tertangani lebih dari 15 menit, dan dashboard
+    tidak perlu menangani nilai kosong.
+    """
+    hasil = (bagian / total.where(total > 0) * 100).fillna(0.0)
     return hasil.round(1)
 
 
@@ -92,7 +97,7 @@ def olah_kota(kecamatan: pd.DataFrame) -> pd.DataFrame:
 def cek(kecamatan: pd.DataFrame, kota: pd.DataFrame) -> None:
     # 16 kecamatan x 5 tahun
     assert len(kecamatan) == 80, f"Jumlah baris {len(kecamatan)}, seharusnya 80"
-    assert kecamatan[KOLOM_KECAMATAN].drop(columns="persen_lebih_15_menit").notna().all().all()
+    assert kecamatan[KOLOM_KECAMATAN].notna().all().all(), "Masih ada sel kosong"
 
     # < 15 menit + > 15 menit = jumlah kebakaran
     selisih = (
