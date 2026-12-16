@@ -26,7 +26,7 @@ Hal yang perlu diingat saat membaca data:
 
 - Data penduduk hanya tersedia untuk 2025, jadi `kebakaran_per_100rb_penduduk` untuk 2021–2024 hanyalah perkiraan.
 - Angka 2021–2022 jauh lebih rendah. Sebelum menyimpulkan bahwa kebakaran meningkat, perlu dicek apakah cara pencatatannya berubah.
-- `persen_lebih_15_menit` dibiarkan kosong jika jumlah kebakaran 0 (Mijen 2021), karena persentasenya tidak bisa dihitung.
+- `persen_lebih_15_menit` diisi 0.0 jika jumlah kebakaran 0 (hanya Mijen 2021), karena tidak ada kebakaran yang tertangani lebih dari 15 menit. Tidak ada sel kosong di data hasil olah.
 
 ## Struktur folder
 
