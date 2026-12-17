@@ -21,6 +21,25 @@ Link tabel BPS:
 - Pengecekan: 16 kecamatan, 177 kelurahan, semua nama cocok dengan CSV, geometri valid. Total luas di peta ±369 km² (BPS: 373,78 km²). Luas Tugu di peta (±15 km²) jauh lebih kecil daripada angka BPS (28,13 km²), kemungkinan karena perbedaan garis pantai/tambak; Semarang Barat sedikit lebih besar (±25 vs 21,68 km²). Peta hanya untuk tampilan; perhitungan memakai luas BPS.
 - Peta menunjukkan wilayah kecamatan, bukan lokasi titik kejadian (data BPS tidak memuat lokasi kejadian).
 
+## Lokasi pos Damkar
+
+File: `pos_damkar.csv` (disusun manual, 7 baris).
+
+- Daftar pos dan wilayah layanan: jawaban Damkar Kota Semarang atas aduan di LaporGub Jateng
+  (https://laporgub.jatengprov.go.id/detail/LGWP48138660.html, 22 Juli 2025): Posko Induk, Pos Ngaliyan,
+  Pos Barito, Pos Genuk, Pos Plamongan, Pos Banyumanik, Pos Gunungpati. Jumlah 7 pos sektor juga tercantum di
+  LKJIP Damkar Kota Semarang 2024 (dikutip di skripsi Undip, eprints2.undip.ac.id/48643).
+- Koordinat:
+  - Posko Induk: peta yang disematkan di https://damkar.semarangkota.go.id/contact.
+  - Pos Ngaliyan, Gunungpati, Banyumanik, Plamongan: OpenStreetMap (© kontributor OpenStreetMap, lisensi ODbL),
+    nomor objek ada di kolom `sumber_koordinat`. Pos Ngaliyan tercatat di Google Maps dengan nama lama "Pos Pemadam Tugu".
+  - Pos Barito dan Pos Genuk: listing Google Maps resmi ("Pos Pemadam Barito", "Pemadam Kebakaran Sektor Genuk Semarang")
+    yang mencantumkan situs dan nomor telepon Damkar Kota Semarang.
+- Pengecekan: ketujuh titik berada di dalam batas kecamatan yang sesuai (`kecamatan_lokasi`) pada
+  `batas_kecamatan.geojson`, dan semua nama di `wilayah_layanan` cocok dengan 16 nama kecamatan di data.
+- Jarak ke pos terdekat dihitung di dashboard (`ui/pos.py`) sebagai garis lurus (haversine) dari titik tengah
+  kecamatan, bukan jarak tempuh jalan.
+
 ## Pengecekan
 - Jumlah per kecamatan sudah dicocokkan dengan total kota di tabel BPS untuk setiap tahun: 149, 152, 489, 341, 275.
 - Untuk setiap baris, "< 15 menit" + "> 15 menit" sama dengan jumlah kebakaran.
