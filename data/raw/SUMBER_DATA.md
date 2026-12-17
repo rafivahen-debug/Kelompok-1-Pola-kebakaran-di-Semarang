@@ -14,6 +14,13 @@ Link tabel BPS:
 - Kebakaran: https://semarangkota.bps.go.id/id/statistics-table/2/MzA2IzI=/jumlah-kejadian-kebakaran-dan-penanganan-kebakaran-menurut-kecamatan-di-kota-semarang.html
 - Penduduk: https://semarangkota.bps.go.id/id/statistics-table/2/NDgjMg==/jumlah-penduduk-menurut-kecamatan--luas-wilayah--dan-kepadatan-penduduk--jiwa-km2-.html
 
+## Peta batas kecamatan
+- `data/processed/batas_kecamatan.geojson` dibuat oleh `src/buat_peta.py` dari repo [cahyadsn/wilayah_boundaries](https://github.com/cahyadsn/wilayah_boundaries) (lisensi MIT), file `db/kel/33/wilayah_boundaries_kel_33.74.sql` dan `db/kec/wilayah_boundaries_kec_33.sql`, diunduh 18 Desember 2026. Datanya mengikuti kode wilayah Kepmendagri No 300.2.2-2430 Tahun 2025.
+- Batas level kecamatan di repo itu terlalu disederhanakan (5–20 titik per kecamatan), jadi yang dipakai adalah 177 kelurahan Kota Semarang (kode 33.74) yang digabung per kecamatan.
+- Ejaan disesuaikan dengan data BPS: "Gajahmungkur" → "Gajah Mungkur", "Gunungpati" → "Gunung Pati".
+- Pengecekan: 16 kecamatan, 177 kelurahan, semua nama cocok dengan CSV, geometri valid. Total luas di peta ±369 km² (BPS: 373,78 km²). Luas Tugu di peta (±15 km²) jauh lebih kecil daripada angka BPS (28,13 km²), kemungkinan karena perbedaan garis pantai/tambak; Semarang Barat sedikit lebih besar (±25 vs 21,68 km²). Peta hanya untuk tampilan; perhitungan memakai luas BPS.
+- Peta menunjukkan wilayah kecamatan, bukan lokasi titik kejadian (data BPS tidak memuat lokasi kejadian).
+
 ## Pengecekan
 - Jumlah per kecamatan sudah dicocokkan dengan total kota di tabel BPS untuk setiap tahun: 149, 152, 489, 341, 275.
 - Untuk setiap baris, "< 15 menit" + "> 15 menit" sama dengan jumlah kebakaran.
