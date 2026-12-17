@@ -203,3 +203,42 @@ with tab_dash:
     st.plotly_chart(fig_wt, width="stretch")
     persen_txt = " · ".join(f"{int(r.tahun)}: {fmt_dec(r.persen_lambat)}%" for r in wt.itertuples())
     st.caption(f"Persentase tertangani > 15 menit — {persen_txt}. Angka tahun dengan kasus sedikit sensitif terhadap perubahan kecil.")
+
+# ---------------------------------------------------------------- Scatter kepadatan
+with tab_dash:
+    st.divider()
+    st.subheader(f"Kepadatan penduduk vs kebakaran per 100 ribu penduduk, {tahun}")
+    fig_sc = px.scatter(
+        df_tahun, x="kepadatan_jiwa_per_km2", y="kebakaran_per_100rb_penduduk",
+        size="jumlah_kebakaran", size_max=35, text="kecamatan", color_discrete_sequence=[WARNA_UTAMA],
+        labels={
+            "kepadatan_jiwa_per_km2": "Kepadatan penduduk (jiwa/km²)",
+            "kebakaran_per_100rb_penduduk": "Kebakaran per 100 ribu penduduk",
+            "jumlah_kebakaran": "Jumlah kebakaran",
+        },
+        hover_name="kecamatan",
+        hover_data={"kecamatan": False, "kepadatan_jiwa_per_km2": ":,.0f", "kebakaran_per_100rb_penduduk": ":.2f"},
+    )
+    fig_sc.update_traces(textposition="top center", opacity=0.75)
+    fig_sc.update_layout(height=480, margin=dict(t=20, b=10))
+    st.plotly_chart(fig_sc, width="stretch")
+    st.caption(
+        "Ukuran titik = jumlah kejadian. Kepadatan memakai data 2025 untuk semua tahun. "
+        "Hubungan antar variabel hanya korelasi, bukan sebab-akibat; uji korelasinya ada di tab Interpretasi."
+    )
+
+# ---------------------------------------------------------------- Heatmap
+with tab_dash:
+    st.divider()
+    st.subheader(f"Heatmap kecamatan × tahun ({label_metrik.lower()})")
+    pivot = df.pivot(index="kecamatan", columns="tahun", values=kolom_metrik)
+    pivot = pivot.loc[pivot.sum(axis=1).sort_values(ascending=False).index]
+    fig_hm = px.imshow(
+        pivot, text_auto=".0f" if kolom_metrik == "jumlah_kebakaran" else ".1f",
+        color_continuous_scale="YlOrRd", aspect="auto",
+        labels=dict(x="Tahun", y="", color=label_metrik),
+    )
+    fig_hm.update_xaxes(side="top", dtick=1)
+    fig_hm.update_layout(height=max(360, 30 * len(pivot) + 100), margin=dict(t=40, b=10))
+    st.plotly_chart(fig_hm, width="stretch")
+    st.caption("Ukuran heatmap mengikuti pilihan di bagian bar chart. Urutan baris: total terbesar di atas.")
