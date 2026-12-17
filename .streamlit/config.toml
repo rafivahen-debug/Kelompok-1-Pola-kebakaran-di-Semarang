@@ -4,13 +4,20 @@ primaryColor = "#B4321F"
 backgroundColor = "#FBF8F4"
 secondaryBackgroundColor = "#F2ECE4"
 textColor = "#1E1A17"
-font = "sans serif"
+font = "'Plus Jakarta Sans', 'Source Sans Pro', sans-serif"
+headingFontWeights = [800, 700, 700, 700, 700, 700]
 borderColor = "#E4DBD0"
 showWidgetBorder = true
-baseRadius = "medium"
+baseRadius = "large"
+linkColor = "#B4321F"
 
 [theme.sidebar]
-backgroundColor = "#F2ECE4"
+backgroundColor = "#1E1814"
+secondaryBackgroundColor = "#2E2420"
+textColor = "#EFE6DC"
+primaryColor = "#F08A4B"
+borderColor = "#3A2E28"
+linkColor = "#FFB27A"
 
 [client]
 toolbarMode = "minimal"
