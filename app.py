@@ -131,7 +131,15 @@ with tab_dash:
     fig_tren.add_trace(
         go.Scatter(
             x=per_tahun["tahun"], y=per_tahun["jumlah_kebakaran"],
-            mode="lines+markers+text", text=per_tahun["jumlah_kebakaran"], textposition="top center",
+            mode="lines+markers+text", text=per_tahun["jumlah_kebakaran"],
+            # label di bawah titik bila garis naik sesudahnya, supaya tidak tertimpa garis;
+            # titik terakhir di kiri atas agar tidak tertimpa garis penanda tahun
+            textposition=[
+                "top left" if i == len(per_tahun) - 1
+                else "bottom center" if v < per_tahun["jumlah_kebakaran"].iloc[i + 1]
+                else "top center"
+                for i, v in enumerate(per_tahun["jumlah_kebakaran"])
+            ],
             name=wilayah, line=dict(color=WARNA_UTAMA, width=3),
         )
     )
@@ -144,11 +152,12 @@ with tab_dash:
         )
     fig_tren.add_vline(x=tahun, line_dash="dot", line_color="gray")
     fig_tren.update_layout(
+        separators=",.",
         xaxis=dict(dtick=1, title="Tahun"), yaxis=dict(title="Jumlah kebakaran", rangemode="tozero"),
         margin=dict(t=30, b=10), legend=dict(orientation="h", y=-0.25),
     )
     st.plotly_chart(fig_tren, width="stretch")
-    st.caption("Garis putus-putus vertikal menandai tahun yang dipilih di sidebar.")
+    st.caption("Garis titik-titik vertikal menandai tahun yang dipilih di sidebar.")
 
 # ---------------------------------------------------------------- Bar per kecamatan
 with tab_dash:
@@ -171,7 +180,7 @@ with tab_dash:
         hover_data={"jumlah_kebakaran": True, "kebakaran_per_100rb_penduduk": ":.2f", "jumlah_penduduk": ":,"},
     )
     fig_bar.update_traces(textposition="outside", cliponaxis=False)
-    fig_bar.update_layout(height=max(320, 28 * len(data_bar) + 80), margin=dict(t=20, b=10, r=40))
+    fig_bar.update_layout(separators=",.", height=max(320, 28 * len(data_bar) + 80), margin=dict(t=20, b=10, r=40))
     st.plotly_chart(fig_bar, width="stretch")
     if metrik == "Per 100 ribu penduduk":
         st.caption(
@@ -184,7 +193,10 @@ with tab_dash:
     st.divider()
     st.subheader("Waktu tanggap per tahun: < 15 menit vs > 15 menit")
     wt = per_tahun.copy()
-    wt["persen_lambat"] = wt["tertangani_lebih_15_menit"] / wt["jumlah_kebakaran"] * 100
+    # 0 kebakaran (mis. Mijen 2021) -> 0.0, bukan NaN, supaya tidak muncul "nan%"
+    wt["persen_lambat"] = (
+        wt["tertangani_lebih_15_menit"] / wt["jumlah_kebakaran"].where(wt["jumlah_kebakaran"] > 0) * 100
+    ).fillna(0.0)
     fig_wt = go.Figure()
     fig_wt.add_bar(
         x=wt["tahun"], y=wt["tertangani_kurang_15_menit"], name="< 15 menit",
@@ -197,6 +209,7 @@ with tab_dash:
         hovertemplate="Tahun %{x}<br>> 15 menit: %{y} kejadian (%{customdata:.1f}%)<extra></extra>",
     )
     fig_wt.update_layout(
+        separators=",.",
         barmode="stack", xaxis=dict(dtick=1, title="Tahun"), yaxis=dict(title="Jumlah kebakaran"),
         margin=dict(t=30, b=10), legend=dict(orientation="h", y=-0.25),
     )
@@ -219,8 +232,14 @@ with tab_dash:
         hover_name="kecamatan",
         hover_data={"kecamatan": False, "kepadatan_jiwa_per_km2": ":,.0f", "kebakaran_per_100rb_penduduk": ":.2f"},
     )
-    fig_sc.update_traces(textposition="top center", opacity=0.75)
-    fig_sc.update_layout(height=480, margin=dict(t=20, b=10))
+    # Label nama kecamatan hanya di hover supaya tidak bertumpuk; beri ruang di atas agar gelembung tidak terpotong
+    fig_sc.update_traces(mode="markers", opacity=0.75)
+    y_maks = df_tahun["kebakaran_per_100rb_penduduk"].max()
+    fig_sc.update_layout(
+        height=480, margin=dict(t=20, b=10), separators=",.",
+        yaxis=dict(range=[0, (y_maks if y_maks > 0 else 1) * 1.2]),
+        xaxis=dict(tickformat=",.0f"),
+    )
     st.plotly_chart(fig_sc, width="stretch")
     st.caption(
         "Ukuran titik = jumlah kejadian. Kepadatan memakai data 2025 untuk semua tahun. "
@@ -239,7 +258,7 @@ with tab_dash:
         labels=dict(x="Tahun", y="", color=label_metrik),
     )
     fig_hm.update_xaxes(side="top", dtick=1)
-    fig_hm.update_layout(height=max(360, 30 * len(pivot) + 100), margin=dict(t=40, b=10))
+    fig_hm.update_layout(separators=",.", height=max(360, 30 * len(pivot) + 100), margin=dict(t=40, b=10))
     st.plotly_chart(fig_hm, width="stretch")
     st.caption("Ukuran heatmap mengikuti pilihan di bagian bar chart. Urutan baris: total terbesar di atas.")
 
