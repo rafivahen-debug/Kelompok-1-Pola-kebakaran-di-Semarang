@@ -149,3 +149,32 @@ with tab_dash:
     )
     st.plotly_chart(fig_tren, width="stretch")
     st.caption("Garis putus-putus vertikal menandai tahun yang dipilih di sidebar.")
+
+# ---------------------------------------------------------------- Bar per kecamatan
+with tab_dash:
+    st.divider()
+    st.subheader(f"Kebakaran per kecamatan, {tahun}")
+    metrik = st.radio(
+        "Ukuran",
+        ["Jumlah kejadian", "Per 100 ribu penduduk"],
+        horizontal=True,
+        help="Per 100 ribu penduduk menyesuaikan perbedaan jumlah penduduk antar kecamatan.",
+    )
+    kolom_metrik = "jumlah_kebakaran" if metrik == "Jumlah kejadian" else "kebakaran_per_100rb_penduduk"
+    label_metrik = "Jumlah kebakaran" if metrik == "Jumlah kejadian" else "Kebakaran per 100 ribu penduduk"
+
+    data_bar = df_tahun.sort_values(kolom_metrik, ascending=True)
+    fig_bar = px.bar(
+        data_bar, x=kolom_metrik, y="kecamatan", orientation="h",
+        text=kolom_metrik, color_discrete_sequence=[WARNA_UTAMA],
+        labels={kolom_metrik: label_metrik, "kecamatan": ""},
+        hover_data={"jumlah_kebakaran": True, "kebakaran_per_100rb_penduduk": ":.2f", "jumlah_penduduk": ":,"},
+    )
+    fig_bar.update_traces(textposition="outside", cliponaxis=False)
+    fig_bar.update_layout(height=max(320, 28 * len(data_bar) + 80), margin=dict(t=20, b=10, r=40))
+    st.plotly_chart(fig_bar, width="stretch")
+    if metrik == "Per 100 ribu penduduk":
+        st.caption(
+            "Jumlah penduduk hanya tersedia untuk 2025 dan dipakai untuk semua tahun, "
+            "sehingga angka per 100 ribu penduduk pada 2021–2024 hanyalah perkiraan."
+        )
