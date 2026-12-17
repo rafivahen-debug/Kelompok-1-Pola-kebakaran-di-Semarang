@@ -74,3 +74,78 @@ if not kec_pilih:
 df = kec[kec["kecamatan"].isin(kec_pilih)]
 df_tahun = df[df["tahun"] == tahun]
 semua_dipilih = len(kec_pilih) == len(semua_kec)
+
+tab_dash, tab_interp = st.tabs(["📊 Dashboard", "📝 Interpretasi"])
+
+# ---------------------------------------------------------------- KPI + tren
+with tab_dash:
+    # Data per tahun untuk kecamatan terpilih
+    per_tahun = (
+        df.groupby("tahun")[["jumlah_kebakaran", "tertangani_kurang_15_menit", "tertangani_lebih_15_menit"]]
+        .sum()
+        .reset_index()
+    )
+    total_ini = int(per_tahun.loc[per_tahun["tahun"] == tahun, "jumlah_kebakaran"].iloc[0])
+    lambat_ini = int(per_tahun.loc[per_tahun["tahun"] == tahun, "tertangani_lebih_15_menit"].iloc[0])
+    persen_lambat = lambat_ini / total_ini * 100 if total_ini else 0.0
+
+    sebelumnya = per_tahun.loc[per_tahun["tahun"] == tahun - 1, "jumlah_kebakaran"]
+    if len(sebelumnya):
+        total_lalu = int(sebelumnya.iloc[0])
+        selisih = total_ini - total_lalu
+        delta_txt = f"{selisih:+,}".replace(",", ".") + " kejadian"
+        if total_lalu:
+            delta_txt += f" ({selisih / total_lalu * 100:+.1f}%)".replace(".", ",")
+    else:
+        delta_txt = None  # 2021: tidak ada tahun pembanding
+
+    wilayah = "Seluruh Kota Semarang" if semua_dipilih else f"{len(kec_pilih)} kecamatan terpilih"
+    st.subheader(f"Ringkasan {tahun} · {wilayah}")
+
+    k1, k2, k3 = st.columns(3)
+    k1.metric("Total kebakaran", fmt_int(total_ini))
+    k2.metric(
+        "Perubahan dari tahun sebelumnya",
+        delta_txt.split(" (")[0] if delta_txt else "–",
+        delta=delta_txt.split(" (")[1].rstrip(")") if delta_txt and " (" in delta_txt else None,
+        delta_color="inverse",  # kenaikan kebakaran = buruk (merah)
+        help="Dibanding tahun sebelumnya untuk kecamatan yang sama. Tidak tersedia untuk 2021.",
+    )
+    k3.metric(
+        "Tertangani > 15 menit",
+        f"{fmt_dec(persen_lambat)}%",
+        help=f"{fmt_int(lambat_ini)} dari {fmt_int(total_ini)} kejadian. Angka kecil sensitif: "
+        "beberapa kasus saja dapat mengubah persentase secara nyata.",
+    )
+    if tahun in (2021, 2022):
+        st.info(
+            "Angka 2021–2022 jauh lebih rendah daripada 2023–2025. Cara pencatatan mungkin berubah, "
+            "jadi hati-hati membaca kenaikan sebagai kenaikan murni."
+        )
+
+    st.divider()
+
+    # ---- Tren total kebakaran
+    st.subheader("Tren total kebakaran 2021–2025")
+    fig_tren = go.Figure()
+    fig_tren.add_trace(
+        go.Scatter(
+            x=per_tahun["tahun"], y=per_tahun["jumlah_kebakaran"],
+            mode="lines+markers+text", text=per_tahun["jumlah_kebakaran"], textposition="top center",
+            name=wilayah, line=dict(color=WARNA_UTAMA, width=3),
+        )
+    )
+    if not semua_dipilih:
+        fig_tren.add_trace(
+            go.Scatter(
+                x=kota["tahun"], y=kota["jumlah_kebakaran"], mode="lines+markers",
+                name="Seluruh kota (pembanding)", line=dict(color="gray", dash="dash"),
+            )
+        )
+    fig_tren.add_vline(x=tahun, line_dash="dot", line_color="gray")
+    fig_tren.update_layout(
+        xaxis=dict(dtick=1, title="Tahun"), yaxis=dict(title="Jumlah kebakaran", rangemode="tozero"),
+        margin=dict(t=30, b=10), legend=dict(orientation="h", y=-0.25),
+    )
+    st.plotly_chart(fig_tren, width="stretch")
+    st.caption("Garis putus-putus vertikal menandai tahun yang dipilih di sidebar.")
