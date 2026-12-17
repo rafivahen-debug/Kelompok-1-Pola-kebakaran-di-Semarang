@@ -178,3 +178,28 @@ with tab_dash:
             "Jumlah penduduk hanya tersedia untuk 2025 dan dipakai untuk semua tahun, "
             "sehingga angka per 100 ribu penduduk pada 2021–2024 hanyalah perkiraan."
         )
+
+# ---------------------------------------------------------------- Waktu tanggap
+with tab_dash:
+    st.divider()
+    st.subheader("Waktu tanggap per tahun: < 15 menit vs > 15 menit")
+    wt = per_tahun.copy()
+    wt["persen_lambat"] = wt["tertangani_lebih_15_menit"] / wt["jumlah_kebakaran"] * 100
+    fig_wt = go.Figure()
+    fig_wt.add_bar(
+        x=wt["tahun"], y=wt["tertangani_kurang_15_menit"], name="< 15 menit",
+        marker_color=WARNA_CEPAT, text=wt["tertangani_kurang_15_menit"], textposition="inside",
+    )
+    fig_wt.add_bar(
+        x=wt["tahun"], y=wt["tertangani_lebih_15_menit"], name="> 15 menit",
+        marker_color=WARNA_LAMBAT, text=wt["tertangani_lebih_15_menit"], textposition="outside",
+        customdata=wt["persen_lambat"],
+        hovertemplate="Tahun %{x}<br>> 15 menit: %{y} kejadian (%{customdata:.1f}%)<extra></extra>",
+    )
+    fig_wt.update_layout(
+        barmode="stack", xaxis=dict(dtick=1, title="Tahun"), yaxis=dict(title="Jumlah kebakaran"),
+        margin=dict(t=30, b=10), legend=dict(orientation="h", y=-0.25),
+    )
+    st.plotly_chart(fig_wt, width="stretch")
+    persen_txt = " · ".join(f"{int(r.tahun)}: {fmt_dec(r.persen_lambat)}%" for r in wt.itertuples())
+    st.caption(f"Persentase tertangani > 15 menit — {persen_txt}. Angka tahun dengan kasus sedikit sensitif terhadap perubahan kecil.")
