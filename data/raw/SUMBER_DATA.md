@@ -20,9 +20,12 @@ Link tabel BPS:
 - Total penduduk (1.722.421) dan luas (373,78 km²) cocok dengan baris "Kota Semarang" di tabel BPS.
 
 ## Catatan untuk interpretasi
-- Angka 2025 (275), 2024 (341), dan 2023 (489) sama dengan yang disampaikan Kepala Damkar Kota Semarang ke media pada Januari 2026.
-- 2023 adalah tahun puncak, tiga kali lipat dari 2022. Saat itu Damkar menyebut sebagian besar objek yang terbakar adalah lahan kosong pada musim kemarau. Penjelasan ini perlu dikutip sebagai konteks, bukan disimpulkan dari tabel.
+- Angka 2025 (275), 2024 (341), dan 2023 (489) sama dengan yang disampaikan pihak Damkar Kota Semarang ke media, antara lain:
+  - [SemarangNetwork (3 Januari 2026)](https://semarangnetwork.com/berita/hanya-10-dari-79-hidran-berfungsi--ade-bhakti-soroti-minimnya-sarana-pemadaman-di-kota-semarang) menyebut 275 peristiwa kebakaran pada 2025 dan 341 kejadian pada 2024.
+  - [IDN Times Jateng (7 Januari 2026)](https://jateng.idntimes.com/news/jawa-tengah/ada-275-kasus-kebakaran-di-semarang-didominasi-ilalang-terbakar-00-1kqqx-yrbg3n) menyebut 275 kasus terjadi di dalam Kota Semarang pada 2025 (dari total 282 kegiatan pemadaman termasuk 7 kejadian di luar kota).
+  - [RMOL Jawa Tengah (22 Juli 2026)](https://www.rmoljawatengah.id/data-kebakaran-kota-semarang-turun-konsisten-edukasi-damkar-dinilai-efektif) menyebut 489 kasus pada 2023 dan 341 kasus pada 2024.
+- 2023 adalah tahun puncak, tiga kali lipat dari 2022. Dalam pemberitaan [Kompas.com (7 September 2023)](https://regional.kompas.com/read/2023/09/07/160734678/kasus-kebakaran-marak-terjadi-di-kota-semarang-ada-72-laporan-dalam-sebulan), Kepala Damkar Kota Semarang saat itu (Nurkholis) menyebut maraknya kebakaran ilalang, rumput kering, dan lahan kosong pada musim kemarau 2023 (misalnya 58 dari 72 laporan pada Agustus 2023). Penjelasan ini perlu dikutip sebagai konteks eksternal, bukan disimpulkan langsung dari tabel.
 - Angka 2021–2022 jauh lebih rendah. Sebelum menyimpulkan "kebakaran naik", cek dulu apakah cara pencatatannya berubah.
 - Data penduduk hanya untuk 2025. Rasio kebakaran per 100.000 penduduk untuk tahun-tahun sebelumnya jadi perkiraan saja.
-- Konteks tambahan dari media (Januari 2026): menurut Damkar, dari 79 titik hidran di Kota Semarang hanya 10 yang berfungsi.
+- Konteks tambahan dari media ([SemarangNetwork, 3 Januari 2026](https://semarangnetwork.com/berita/hanya-10-dari-79-hidran-berfungsi--ade-bhakti-soroti-minimnya-sarana-pemadaman-di-kota-semarang)): Sekretaris Damkar Kota Semarang, Ade Bhakti Ariawan, menyebut dari 79 titik hidran yang terdata di Kota Semarang sekitar 61 masih terlihat fisiknya dan hanya 10 titik yang berfungsi secara optimal.
 - Jangan pakai tabel BPS Provinsi Jawa Tengah "Banyaknya Peristiwa Kebakaran Menurut Kabupaten/Kota". Tabel itu hanya mencatat 5 kejadian untuk Kota Semarang pada 2025, jadi cakupannya berbeda.
