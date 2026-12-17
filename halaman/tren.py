@@ -11,6 +11,7 @@ from ui.umum import (
     catatan_data,
     fmt_dec,
     fmt_int,
+    judul_bagian,
     judul_halaman,
     muat_data,
 )
@@ -39,6 +40,7 @@ judul_halaman(
     "Tren & waktu tanggap",
     "Bagaimana kebakaran berubah dari tahun ke tahun?",
     "Pilih tahun dan kecamatan di panel kiri. Grafik tren, waktu tanggap, dan heatmap selalu menampilkan 2021–2025.",
+    ikon_nama="monitoring",
 )
 
 if not kec_pilih:
@@ -73,7 +75,7 @@ with st.container():
         delta_txt = None  # 2021: tidak ada tahun pembanding
 
     wilayah = "Seluruh Kota Semarang" if semua_dipilih else f"{len(kec_pilih)} kecamatan terpilih"
-    st.subheader(f"Ringkasan {tahun} · {wilayah}")
+    judul_bagian(f"Ringkasan {tahun} · {wilayah}")
 
     k1, k2, k3 = st.columns(3)
     k1.metric("Total kebakaran", fmt_int(total_ini))
@@ -96,10 +98,8 @@ with st.container():
             "jadi hati-hati membaca kenaikan sebagai kenaikan murni."
         )
 
-    st.divider()
-
     # ---- Tren total kebakaran
-    st.subheader("Tren total kebakaran 2021–2025")
+    judul_bagian("Tren total kebakaran 2021–2025")
     fig_tren = go.Figure()
     fig_tren.add_trace(
         go.Scatter(
@@ -134,8 +134,7 @@ with st.container():
 
 # ---------------------------------------------------------------- Bar per kecamatan
 with st.container():
-    st.divider()
-    st.subheader(f"Kebakaran per kecamatan, {tahun}")
+    judul_bagian(f"Kebakaran per kecamatan, {tahun}")
     metrik = st.radio(
         "Ukuran",
         ["Jumlah kejadian", "Per 100 ribu penduduk"],
@@ -163,8 +162,7 @@ with st.container():
 
 # ---------------------------------------------------------------- Waktu tanggap
 with st.container():
-    st.divider()
-    st.subheader("Waktu tanggap per tahun: < 15 menit vs > 15 menit")
+    judul_bagian("Waktu tanggap per tahun: < 15 menit vs > 15 menit")
     wt = per_tahun.copy()
     # 0 kebakaran (mis. Mijen 2021) -> 0.0, bukan NaN, supaya tidak muncul "nan%"
     wt["persen_lambat"] = (
@@ -192,8 +190,7 @@ with st.container():
 
 # ---------------------------------------------------------------- Scatter kepadatan
 with st.container():
-    st.divider()
-    st.subheader(f"Kepadatan penduduk vs kebakaran per 100 ribu penduduk, {tahun}")
+    judul_bagian(f"Kepadatan penduduk vs kebakaran per 100 ribu penduduk, {tahun}")
     fig_sc = px.scatter(
         df_tahun, x="kepadatan_jiwa_per_km2", y="kebakaran_per_100rb_penduduk",
         size="jumlah_kebakaran", size_max=35, text="kecamatan", color_discrete_sequence=[WARNA_UTAMA],
@@ -221,8 +218,7 @@ with st.container():
 
 # ---------------------------------------------------------------- Heatmap
 with st.container():
-    st.divider()
-    st.subheader(f"Heatmap kecamatan × tahun ({label_metrik.lower()})")
+    judul_bagian(f"Heatmap kecamatan × tahun ({label_metrik.lower()})")
     pivot = df.pivot(index="kecamatan", columns="tahun", values=kolom_metrik)
     pivot = pivot.loc[pivot.sum(axis=1).sort_values(ascending=False).index]
     fig_hm = px.imshow(
