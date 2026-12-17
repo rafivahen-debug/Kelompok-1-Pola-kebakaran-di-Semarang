@@ -22,6 +22,8 @@ Pertanyaan yang ingin dijawab:
 
 Batas wilayah 16 kecamatan untuk peta diambil dari repo [cahyadsn/wilayah_boundaries](https://github.com/cahyadsn/wilayah_boundaries) (lisensi MIT, kode wilayah Kepmendagri No 300.2.2-2430 Tahun 2025): 177 kelurahan Kota Semarang digabung per kecamatan oleh `src/buat_peta.py`.
 
+Lokasi 7 pos Damkar (`data/raw/pos_damkar.csv`) disusun manual: daftar pos dan wilayah layanannya dari jawaban Damkar Kota Semarang di [LaporGub Jateng](https://laporgub.jatengprov.go.id/detail/LGWP48138660.html) (22 Juli 2025) dan LKJIP Damkar 2024; koordinat dari peta di situs resmi Damkar, OpenStreetMap (© kontributor OpenStreetMap, ODbL), dan listing Google Maps untuk Pos Barito dan Pos Genuk. Sumber tiap baris ada di kolom `sumber_koordinat`.
+
 Rincian sumber, hasil pengecekan, dan catatan interpretasi ada di [`data/raw/SUMBER_DATA.md`](data/raw/SUMBER_DATA.md).
 
 Hal yang perlu diingat saat membaca data:
@@ -29,6 +31,7 @@ Hal yang perlu diingat saat membaca data:
 - Data penduduk hanya tersedia untuk 2025, jadi `kebakaran_per_100rb_penduduk` untuk 2021–2024 hanyalah perkiraan.
 - Angka 2021–2022 jauh lebih rendah. Sebelum menyimpulkan bahwa kebakaran meningkat, perlu dicek apakah cara pencatatannya berubah.
 - Peta hanya menunjukkan wilayah kecamatan, bukan lokasi kejadian. Luas dalam perhitungan tetap memakai angka BPS; luas Tugu di peta (±15 km²) lebih kecil daripada angka BPS (28,13 km²).
+- Jarak ke pos Damkar adalah garis lurus dari titik tengah kecamatan, bukan jarak tempuh jalan. Data BPS tidak mencatat pos mana yang berangkat ke tiap kejadian.
 - `persen_lebih_15_menit` diisi 0.0 jika jumlah kebakaran 0 (hanya Mijen 2021), karena tidak ada kebakaran yang tertangani lebih dari 15 menit. Tidak ada sel kosong di data hasil olah.
 
 ## Struktur folder
@@ -36,7 +39,7 @@ Hal yang perlu diingat saat membaca data:
 ```
 .
 ├── data/
-│   ├── raw/          # data mentah dari BPS + SUMBER_DATA.md (jangan diubah)
+│   ├── raw/          # data mentah dari BPS, pos_damkar.csv, dan SUMBER_DATA.md (jangan diubah)
 │   └── processed/    # hasil olah dari src/olah_data.py
 │       ├── kebakaran_kecamatan.csv   # per kecamatan per tahun + penduduk, luas, peringkat, perubahan
 │       ├── ringkasan_kota.csv        # total kota per tahun
@@ -46,8 +49,8 @@ Hal yang perlu diingat saat membaca data:
 │   └── buat_peta.py  # script pembuatan peta kecamatan (butuh shapely)
 ├── analysis/         # notebook/analisis & interpretasi
 ├── app.py            # titik masuk dashboard Streamlit (navigasi halaman)
-├── halaman/          # halaman dashboard: beranda, peta, profil, tren, metodologi
-├── ui/               # bagian bersama: data, format angka, tema grafik, peta
+├── halaman/          # halaman dashboard: beranda, peta, pos damkar, profil, tren, metodologi
+├── ui/               # bagian bersama: data, format angka, tema, peta, pos Damkar
 ├── .streamlit/       # tema tampilan (config.toml)
 └── README.md
 ```
@@ -100,11 +103,12 @@ Hal yang perlu diingat saat membaca data:
 
 | Halaman | Isi |
 |---|---|
-| Beranda | Ringkasan angka utama, peta per 100 ribu penduduk, dan empat temuan utama dari interpretasi |
-| Peta Kecamatan | Peta 16 kecamatan (jumlah, per 100 ribu penduduk, atau perubahan tahunan) dengan pilihan tahun, peringkat, dan animasi 2021–2025 |
-| Profil Kecamatan | Ringkasan satu kecamatan: peringkat, perbandingan dengan angka kota, tren, waktu tanggap, dan lokasinya di peta |
+| Beranda | Ringkasan angka utama, peta per 100 ribu penduduk dengan titik pos Damkar, kebakaran per tahun, dan empat temuan utama |
+| Peta Kecamatan | Peta 16 kecamatan (jumlah, per 100 ribu penduduk, atau perubahan tahunan) dengan pilihan tahun, titik pos Damkar yang bisa diklik (alamat dan wilayah layanan), peringkat, dan animasi 2021–2025 |
+| Pos Damkar | Lokasi 7 pos, wilayah layanannya, peta jarak tiap kecamatan ke pos terdekat, dan hubungan jarak dengan waktu tanggap |
+| Profil Kecamatan | Ringkasan satu kecamatan: peringkat, perbandingan dengan angka kota, tren, waktu tanggap, lokasi, dan pos Damkar terdekat |
 | Tren & Waktu Tanggap | Dashboard versi pertama dengan filter tahun dan kecamatan: KPI, tren, bar per kecamatan, waktu tanggap, scatter kepadatan, heatmap |
-| Interpretasi & Sumber | Interpretasi lengkap, sumber dan catatan data, serta unduhan CSV/GeoJSON |
+| Interpretasi & Sumber | Interpretasi lengkap, sumber dan catatan data, serta unduhan CSV/GeoJSON (termasuk data pos Damkar) |
 
 ## Pembagian tugas
 
@@ -113,4 +117,4 @@ Hal yang perlu diingat saat membaca data:
 | Rafi | Menyiapkan data: mengumpulkan data BPS, membersihkan, dan mengolahnya (`data/`, `src/`) |
 | Fandi | Analisis & interpretasi (`analysis/`) |
 | Alfatiha | Dashboard Streamlit versi pertama (sekarang halaman Tren & Waktu Tanggap) |
-| Rafi | Fitur tambahan dashboard: peta kecamatan, profil kecamatan, beranda, tema tampilan, dan perbaikan hasil review |
+| Rafi | Fitur tambahan dashboard: peta kecamatan, pos Damkar, profil kecamatan, beranda, tema tampilan, dan perbaikan hasil review |
