@@ -4,8 +4,10 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from ui.peta import gambar_peta
+from ui.pos import jarak_kecamatan, muat_pos
 from ui.umum import (
-    ABU, BIRU, JINGGA, MERAH, catatan_data, fmt_dec, fmt_int, fmt_tanda, judul_halaman, kartu, muat_data, persen,
+    ABU, BIRU, JINGGA, MERAH, catatan_data, fmt_dec, fmt_int, fmt_tanda, judul_bagian, judul_halaman, kartu,
+    muat_data, persen,
 )
 
 kec, kota = muat_data()
@@ -16,8 +18,10 @@ judul_halaman(
     "Profil kecamatan",
     "Bagaimana kondisi kebakaran di satu kecamatan?",
     "Pilih kecamatan untuk melihat jumlah kebakaran, peringkatnya di antara 16 kecamatan, "
-    "perbandingan dengan rata-rata kota, dan waktu tanggapnya.",
+    "perbandingan dengan rata-rata kota, waktu tanggapnya, dan pos Damkar terdekat.",
+    ikon_nama="location_city",
 )
+pos = muat_pos()
 
 awal = st.session_state.get("profil_kecamatan", "Tembalang")
 p1, p2 = st.columns([2, 1])
@@ -48,22 +52,24 @@ st.markdown(kalimat)
 c1, c2, c3, c4 = st.columns(4)
 with c1:
     kartu(fmt_int(r["jumlah_kebakaran"]), f"Kebakaran {tahun}",
-          f"{fmt_tanda(r['perubahan_jumlah'])} dari {tahun - 1}" if tahun > semua_tahun[0] else "Tahun pertama data")
+          f"{fmt_tanda(r['perubahan_jumlah'])} dari {tahun - 1}" if tahun > semua_tahun[0] else "Tahun pertama data",
+          "merah", "local_fire_department")
 with c2:
     kartu(f"{int(r['peringkat_jumlah'])} / 16", "Peringkat jumlah kejadian",
-          f"Peringkat per 100 ribu penduduk: {int(r['peringkat_per_100rb'])} / 16")
+          f"Peringkat per 100 ribu penduduk: {int(r['peringkat_per_100rb'])} / 16", "arang", "leaderboard")
 with c3:
     kartu(fmt_dec(r["kebakaran_per_100rb_penduduk"], 2), "Per 100 ribu penduduk",
-          f"{fmt_tanda(r['selisih_vs_kota_per_100rb'], 2)} dibanding kota ({fmt_dec(r['kota_per_100rb'], 2)})")
+          f"{fmt_tanda(r['selisih_vs_kota_per_100rb'], 2)} dibanding kota ({fmt_dec(r['kota_per_100rb'], 2)})",
+          "jingga", "groups")
 with c4:
     kartu(f"{fmt_dec(persen(r['tertangani_lebih_15_menit'], r['jumlah_kebakaran']))}%", "Tertangani > 15 menit",
-          f"{fmt_int(r['tertangani_lebih_15_menit'])} dari {fmt_int(r['jumlah_kebakaran'])} kejadian")
+          f"{fmt_int(r['tertangani_lebih_15_menit'])} dari {fmt_int(r['jumlah_kebakaran'])} kejadian", "biru", "timer")
 
 st.write("")
 kiri, kanan = st.columns([1.6, 1], gap="large")
 
 with kiri:
-    st.subheader("Tren dibanding seluruh kota")
+    judul_bagian("Tren dibanding seluruh kota")
     fig = go.Figure()
     fig.add_scatter(x=d["tahun"], y=d["kebakaran_per_100rb_penduduk"], mode="lines+markers", name=nama,
                     line=dict(color=MERAH, width=3), marker=dict(size=8),
@@ -76,7 +82,7 @@ with kiri:
                       yaxis=dict(title="Kebakaran per 100 ribu penduduk", rangemode="tozero"))
     st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
-    st.subheader("Waktu tanggap per tahun")
+    judul_bagian("Waktu tanggap per tahun")
     fig_wt = go.Figure()
     fig_wt.add_bar(x=d["tahun"], y=d["tertangani_kurang_15_menit"], name="< 15 menit", marker_color=BIRU,
                    hovertemplate="%{x}: %{y} kejadian<extra>< 15 menit</extra>")
@@ -91,14 +97,24 @@ with kiri:
     )
 
 with kanan:
-    st.subheader("Lokasi")
+    judul_bagian("Lokasi & pos Damkar")
     data_tahun = kec[kec["tahun"] == tahun]
+    j = jarak_kecamatan().set_index("kecamatan").loc[nama]
     st.plotly_chart(
         gambar_peta(data_tahun, "jumlah_kebakaran", "Jumlah kebakaran",
-                    (0.0, float(kec["jumlah_kebakaran"].max())), tampil_nama=False, sorot=nama, tinggi=330),
+                    (0.0, float(kec["jumlah_kebakaran"].max())), tampil_nama=False, sorot=nama, tinggi=360,
+                    pos=pos, pos_aktif=j["pos_terdekat"]),
         width="stretch", config={"displayModeBar": False},
     )
-    st.subheader("Data wilayah (2025)")
+    alamat = pos.set_index("pos").loc[j["pos_terdekat"], "alamat"]
+    st.markdown(
+        f"- Pos terdekat: **{j['pos_terdekat']}** ({fmt_dec(j['jarak_pos_terdekat_km'])} km garis lurus)  \n"
+        f"  {alamat}\n"
+        f"- {'Ada pos Damkar di kecamatan ini' if j['punya_pos_sendiri'] else 'Tidak ada pos Damkar di kecamatan ini'}\n"
+        f"- Dilayani oleh: {j['dilayani_oleh'].replace('; ', ', ') or '-'}"
+    )
+    st.page_link("halaman/pos_damkar.py", label="Semua pos Damkar", icon=":material/fire_truck:")
+    judul_bagian("Data wilayah (2025)")
     st.markdown(
         f"- Penduduk: **{fmt_int(r['jumlah_penduduk'])} jiwa**\n"
         f"- Luas: **{fmt_dec(r['luas_km2'], 2)} km²**\n"
