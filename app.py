@@ -242,3 +242,32 @@ with tab_dash:
     fig_hm.update_layout(height=max(360, 30 * len(pivot) + 100), margin=dict(t=40, b=10))
     st.plotly_chart(fig_hm, width="stretch")
     st.caption("Ukuran heatmap mengikuti pilihan di bagian bar chart. Urutan baris: total terbesar di atas.")
+
+# ---------------------------------------------------------------- Tab Interpretasi
+def perbaiki_tautan_relatif(teks: str) -> str:
+    """Ubah tautan relatif di interpretasi.md (mis. ../data/..., grafik/...) menjadi tautan GitHub."""
+    import posixpath
+    import re
+
+    def ganti(m):
+        target = m.group(2)
+        if target.startswith(("http://", "https://", "#", "mailto:")):
+            return m.group(0)
+        path = posixpath.normpath(posixpath.join("analysis", target))
+        return f"{m.group(1)}({REPO_URL}/blob/main/{path})"
+
+    return re.sub(r"(\[[^\]]*\])\(([^)\s]+)\)", ganti, teks)
+
+
+with tab_interp:
+    st.caption("Interpretasi ditulis oleh Fandi (analysis/interpretasi.md). Isinya ditampilkan apa adanya.")
+    if INTERPRETASI.exists():
+        st.markdown(perbaiki_tautan_relatif(INTERPRETASI.read_text(encoding="utf-8")))
+    else:
+        st.error("File analysis/interpretasi.md tidak ditemukan.")
+
+    grafik = sorted((BASE / "analysis" / "grafik").glob("*.png"))
+    if grafik:
+        with st.expander("Grafik statis dari notebook analisis"):
+            for g in grafik:
+                st.image(str(g), caption=g.stem.replace("_", " "), width="stretch")
