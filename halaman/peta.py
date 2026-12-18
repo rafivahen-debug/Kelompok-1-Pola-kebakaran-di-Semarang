@@ -94,15 +94,16 @@ judul_bagian(f"Ringkasan {tahun}")
 tertinggi = data_tahun.sort_values("jumlah_kebakaran", ascending=False).iloc[0]
 tertinggi_kapita = data_tahun.sort_values("kebakaran_per_100rb_penduduk", ascending=False).iloc[0]
 total = int(data_tahun["jumlah_kebakaran"].sum())
-r1, r2, r3 = st.columns(3)
-with r1:
-    kartu(fmt_int(total), f"Total kebakaran {tahun}", "16 kecamatan", "merah", "local_fire_department")
-with r2:
-    kartu(tertinggi["kecamatan"], "Kejadian terbanyak", f"{fmt_int(tertinggi['jumlah_kebakaran'])} kejadian",
-          "jingga", "leaderboard")
-with r3:
-    kartu(tertinggi_kapita["kecamatan"], "Tertinggi per 100 ribu penduduk",
-          f"{fmt_dec(tertinggi_kapita['kebakaran_per_100rb_penduduk'], 2)} per 100 ribu penduduk", "biru", "groups")
+with st.container(key="kpi_peta"):
+    r1, r2, r3 = st.columns(3)
+    with r1:
+        kartu(fmt_int(total), f"Total kebakaran {tahun}", "16 kecamatan", "merah", "local_fire_department")
+    with r2:
+        kartu(tertinggi["kecamatan"], "Kejadian terbanyak", f"{fmt_int(tertinggi['jumlah_kebakaran'])} kejadian",
+              "jingga", "leaderboard")
+    with r3:
+        kartu(tertinggi_kapita["kecamatan"], "Tertinggi per 100 ribu penduduk",
+              f"{fmt_dec(tertinggi_kapita['kebakaran_per_100rb_penduduk'], 2)} per 100 ribu penduduk", "biru", "groups")
 
 # ---- Buka profil kecamatan
 b1, b2 = st.columns([2, 1], vertical_alignment="bottom")
