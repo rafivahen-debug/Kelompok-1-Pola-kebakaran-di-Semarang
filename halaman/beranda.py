@@ -54,21 +54,22 @@ hero(
 )
 
 st.write("")
-c1, c2, c3, c4 = st.columns(4)
-with c1:
-    kartu(fmt_int(th.loc[puncak, "jumlah_kebakaran"]), f"Puncak pada {puncak}",
-          f"{fmt_dec(th.loc[puncak, 'jumlah_kebakaran'] / th.loc[puncak - 1, 'jumlah_kebakaran'])}× lipat "
-          f"{puncak - 1} ({fmt_int(th.loc[puncak - 1, 'jumlah_kebakaran'])})", "merah", "trending_up")
-with c2:
-    kartu(fmt_int(th.loc[akhir, "jumlah_kebakaran"]), f"Kebakaran {akhir}",
-          f"{fmt_dec(ubah_akhir)}% dibanding {akhir - 1}".replace("-", "−"), "jingga", "local_fire_department")
-with c3:
-    kartu(f"{fmt_dec(pct_akhir)}%", f"Tertangani > 15 menit ({akhir})", f"Turun dari {fmt_dec(pct_awal)}% pada {awal}",
-          "biru", "timer")
-with c4:
-    kartu(f"{int((~jarak['punya_pos_sendiri']).sum())} dari 16", "Kecamatan tanpa pos Damkar sendiri",
-          f"Terjauh dari pos: {jarak.sort_values('jarak_pos_terdekat_km').iloc[-1]['kecamatan']} "
-          f"({fmt_dec(jarak['jarak_pos_terdekat_km'].max())} km)", "arang", "fire_truck")
+with st.container(key="kpi_beranda"):
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        kartu(fmt_int(th.loc[puncak, "jumlah_kebakaran"]), f"Puncak pada {puncak}",
+              f"{fmt_dec(th.loc[puncak, 'jumlah_kebakaran'] / th.loc[puncak - 1, 'jumlah_kebakaran'])}× lipat "
+              f"{puncak - 1} ({fmt_int(th.loc[puncak - 1, 'jumlah_kebakaran'])})", "merah", "trending_up")
+    with c2:
+        kartu(fmt_int(th.loc[akhir, "jumlah_kebakaran"]), f"Kebakaran {akhir}",
+              f"{fmt_dec(ubah_akhir)}% dibanding {akhir - 1}".replace("-", "−"), "jingga", "local_fire_department")
+    with c3:
+        kartu(f"{fmt_dec(pct_akhir)}%", f"Tertangani > 15 menit ({akhir})", f"Turun dari {fmt_dec(pct_awal)}% pada {awal}",
+              "biru", "timer")
+    with c4:
+        kartu(f"{int((~jarak['punya_pos_sendiri']).sum())} dari 16", "Kecamatan tanpa pos Damkar sendiri",
+              f"Terjauh dari pos: {jarak.sort_values('jarak_pos_terdekat_km').iloc[-1]['kecamatan']} "
+              f"({fmt_dec(jarak['jarak_pos_terdekat_km'].max())} km)", "arang", "fire_truck")
 
 st.write("")
 kiri, kanan = st.columns([1.15, 1], gap="large")
@@ -116,7 +117,9 @@ with kiri:
         1, f"Lonjakan tajam pada {puncak}", fmt_int(th.loc[puncak, "jumlah_kebakaran"]), f"kebakaran pada {puncak}",
         f"Naik dari {fmt_int(th.loc[puncak - 1, 'jumlah_kebakaran'])} pada {puncak - 1}, lalu turun menjadi "
         f"{fmt_int(th.loc[akhir, 'jumlah_kebakaran'])} pada {akhir}. Menurut Damkar di media, banyak kebakaran "
-        "2023 terjadi di ilalang dan lahan kosong saat kemarau; data BPS sendiri tidak mencatat jenis objek.",
+        "2023 terjadi di ilalang dan lahan kosong saat kemarau; data BPS sendiri tidak mencatat jenis objek. "
+        f"Catatan: angka {awal}–{puncak - 1} jauh lebih rendah dan mungkin dipengaruhi perbedaan cara pencatatan, "
+        "jadi besarnya lonjakan perlu dibaca hati-hati.",
         "halaman/tren.py", "Lihat tren tahunan",
     )
     temuan(
