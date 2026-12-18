@@ -168,8 +168,8 @@ with st.container(border=True, key="panel_jarak"):
         st.plotly_chart(fig_s, width="stretch", config={"displayModeBar": False})
         st.caption("Ukuran titik = jumlah kebakaran 2021–2025. Biru: ada pos di kecamatan itu. Jingga: tidak ada.")
     with b:
-        st.metric("Korelasi jarak vs % > 15 menit", f"r = {fmt_dec(r_val, 2)}",
-                  f"p = {fmt_dec(p_val, 2)} (uji permutasi)", delta_color="off", delta_arrow="off")
+        st.metric("Korelasi jarak vs % > 15 menit", f"r = {fmt_dec(r_val, 2)}")
+        st.caption(f"p = {fmt_dec(p_val, 2)} (uji permutasi, 20.000 kali acak)")
         punya = gab[gab["punya_pos_sendiri"]]
         tidak = gab[~gab["punya_pos_sendiri"]]
         pct_punya = persen(punya["lambat"].sum(), punya["jumlah"].sum())
