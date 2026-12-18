@@ -77,7 +77,8 @@ with st.container():
     wilayah = "Seluruh Kota Semarang" if semua_dipilih else f"{len(kec_pilih)} kecamatan terpilih"
     judul_bagian(f"Ringkasan {tahun} · {wilayah}")
 
-    k1, k2, k3 = st.columns(3)
+    with st.container(key="kpi_tren"):
+        k1, k2, k3 = st.columns(3)
     k1.metric("Total kebakaran", fmt_int(total_ini))
     k2.metric(
         "Perubahan dari tahun sebelumnya",
@@ -206,8 +207,8 @@ with st.container():
     fig_sc.update_traces(mode="markers", opacity=0.75)
     y_maks = df_tahun["kebakaran_per_100rb_penduduk"].max()
     fig_sc.update_layout(
-        height=480, margin=dict(t=20, b=10), separators=",.",
-        yaxis=dict(range=[0, (y_maks if y_maks > 0 else 1) * 1.2]),
+        height=480, margin=dict(t=40, b=10), separators=",.",
+        yaxis=dict(range=[0, (y_maks if y_maks > 0 else 1) * 1.32]),
         xaxis=dict(tickformat=",.0f"),
     )
     st.plotly_chart(fig_sc, width="stretch")
