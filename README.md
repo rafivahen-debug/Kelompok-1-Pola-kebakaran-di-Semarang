@@ -2,6 +2,18 @@
 
 Proyek kelompok mata kuliah Lab Sains Data (S1 Bisnis Digital FEB Undip). Proyek ini melihat di kecamatan mana kebakaran paling sering terjadi di Kota Semarang, bagaimana jumlahnya berubah dari tahun ke tahun, dan seberapa cepat kebakaran ditangani.
 
+**Dashboard online (bisa langsung dibuka tanpa instalasi):** https://pola-kebakaran-semarang.streamlit.app
+
+Kalau aplikasi sedang "tidur" karena lama tidak dibuka, klik tombol *Yes, get this app back up!* lalu tunggu sekitar 1 menit.
+
+## Tampilan dashboard
+
+![Beranda: ringkasan angka utama, peta per 100 ribu penduduk, dan titik pos Damkar](docs/beranda.jpg)
+
+| Peta Kecamatan (klik titik pos untuk melihat alamat) | Pos Damkar (jarak tiap kecamatan ke pos terdekat) |
+|---|---|
+| ![Peta Kecamatan](docs/peta.jpg) | ![Pos Damkar](docs/pos_damkar.jpg) |
+
 ## Latar belakang masalah
 
 Jumlah kebakaran di Kota Semarang naik tajam pada 2023: 489 kejadian, lebih dari tiga kali lipat dari 152 kejadian pada 2022. Setelah itu angkanya turun menjadi 341 (2024) dan 275 (2025), tetapi masih jauh di atas 2021–2022. Menurut Dinas Pemadam Kebakaran (Damkar), sebagian besar kebakaran 2023 terjadi di lahan kosong saat musim kemarau. Damkar juga menyebut bahwa dari 79 titik hidran di kota ini, hanya 10 yang berfungsi (pernyataan ke media, Januari 2026).
@@ -94,7 +106,7 @@ Hal yang perlu diingat saat membaca data:
    pip install shapely
    python src/buat_peta.py
    ```
-5. Jalankan dashboard:
+5. Jalankan dashboard (atau buka versi online di https://pola-kebakaran-semarang.streamlit.app):
    ```bash
    streamlit run app.py
    ```
