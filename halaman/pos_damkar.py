@@ -13,6 +13,45 @@ from ui.umum import (
 
 SKALA_JARAK = ["#F3F7F9", "#C9DEE8", "#8DB9CF", "#4F8CAB", "#2F6F8F", "#1C4A61"]
 
+
+
+def posisi_label(xs, ys, teks, ukuran, lebar_px=700, tinggi_px=380):
+    """Pilih posisi label tiap titik scatter (atas/bawah/kanan/kiri) supaya label tidak menimpa label atau titik lain.
+
+    Perkiraan kasar dalam piksel: sumbu x 0..max(x)*1.08, sumbu y 0..max(y)*1.08, huruf ±6 px per karakter.
+    """
+    xs, ys, teks, ukuran = list(xs), list(ys), list(teks), list(ukuran)
+    sx = lebar_px / (max(xs) * 1.08)
+    sy = tinggi_px / (max(ys) * 1.08)
+    px = [(x * sx, tinggi_px - y * sy) for x, y in zip(xs, ys)]
+
+    def kotak(i, posisi):
+        cx, cy = px[i]
+        w, h, r = 6.0 * len(teks[i]), 13.0, ukuran[i] / 2 + 3
+        geser = {
+            "top center": (-w / 2, -r - h), "bottom center": (-w / 2, r), "middle right": (r, -h / 2),
+            "middle left": (-r - w, -h / 2), "top right": (r * 0.7, -r * 0.7 - h), "top left": (-r * 0.7 - w, -r * 0.7 - h),
+        }[posisi]
+        return cx + geser[0], cy + geser[1], cx + geser[0] + w, cy + geser[1] + h
+
+    def tumpang(a, b):
+        return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+
+    titik = [(cx - u / 2, cy - u / 2, cx + u / 2, cy + u / 2) for (cx, cy), u in zip(px, ukuran)]
+    pilihan, sudah = [None] * len(xs), []
+    for i in sorted(range(len(xs)), key=lambda k: -ukuran[k]):
+        terbaik = None
+        for posisi in ["top center", "bottom center", "middle right", "middle left", "top right", "top left"]:
+            k = kotak(i, posisi)
+            skor = sum(tumpang(k, b) for b in sudah) + sum(tumpang(k, t) for j, t in enumerate(titik) if j != i)
+            skor += 0 if 0 <= k[0] and k[2] <= lebar_px and k[1] >= -10 else 500  # jangan keluar grafik
+            if terbaik is None or skor < terbaik[0] - 1e-9:
+                terbaik = (skor, posisi, k)
+        pilihan[i] = terbaik[1]
+        sudah.append(terbaik[2])
+    return pilihan
+
+
 kec, kota = muat_data()
 pos = muat_pos()
 jarak = jarak_kecamatan()
@@ -33,18 +72,19 @@ judul_halaman(
 
 tanpa_pos = int((~jarak["punya_pos_sendiri"]).sum())
 terjauh = jarak.sort_values("jarak_pos_terdekat_km").iloc[-1]
-c1, c2, c3, c4 = st.columns(4)
-with c1:
-    kartu(fmt_int(len(pos)), "Pos Damkar", "Termasuk Posko Induk di Jl. Madukoro", "merah", "fire_truck")
-with c2:
-    kartu(f"{tanpa_pos} dari 16", "Kecamatan tanpa pos sendiri", "Dilayani pos di kecamatan tetangga", "jingga",
-          "location_off")
-with c3:
-    kartu(f"{fmt_dec(jarak['jarak_pos_terdekat_km'].mean())} km", "Rata-rata jarak ke pos terdekat",
-          "Garis lurus dari titik tengah kecamatan", "biru", "straighten")
-with c4:
-    kartu(f"{fmt_dec(terjauh['jarak_pos_terdekat_km'])} km", f"Terjauh: {terjauh['kecamatan']}",
-          f"Pos terdekat: {terjauh['pos_terdekat']}", "arang", "distance")
+with st.container(key="kpi_pos"):
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        kartu(fmt_int(len(pos)), "Pos Damkar", "Termasuk Posko Induk di Jl. Madukoro", "merah", "fire_truck")
+    with c2:
+        kartu(f"{tanpa_pos} dari 16", "Kecamatan tanpa pos sendiri", "Dilayani pos di kecamatan tetangga", "jingga",
+              "location_off")
+    with c3:
+        kartu(f"{fmt_dec(jarak['jarak_pos_terdekat_km'].mean())} km", "Rata-rata jarak ke pos terdekat",
+              "Garis lurus dari titik tengah kecamatan", "biru", "straighten")
+    with c4:
+        kartu(f"{fmt_dec(terjauh['jarak_pos_terdekat_km'])} km", f"Terjauh: {terjauh['kecamatan']}",
+              f"Pos terdekat: {terjauh['pos_terdekat']}", "arang", "distance")
 
 st.write("")
 
@@ -111,10 +151,13 @@ r_val, p_val = uji_permutasi(tuple(gab["jarak_pos_terdekat_km"]), tuple(gab["per
 with st.container(border=True, key="panel_jarak"):
     a, b = st.columns([1.7, 1], gap="large")
     with a:
+        ukuran_titik = [8 + n / 8 for n in gab["jumlah"]]
         fig_s = go.Figure(go.Scatter(
             x=gab["jarak_pos_terdekat_km"], y=gab["persen_lambat"], mode="markers+text",
-            text=gab["kecamatan"], textposition="top center", textfont=dict(size=10, color="#5A5048"),
-            marker=dict(size=[8 + n / 8 for n in gab["jumlah"]], color=[JINGGA if s else BIRU for s in ~gab["punya_pos_sendiri"]],
+            text=gab["kecamatan"], textposition=posisi_label(gab["jarak_pos_terdekat_km"], gab["persen_lambat"],
+                                                             gab["kecamatan"], ukuran_titik),
+            textfont=dict(size=10, color="#5A5048"),
+            marker=dict(size=ukuran_titik, color=[JINGGA if s else BIRU for s in ~gab["punya_pos_sendiri"]],
                         line=dict(color="white", width=1.5), opacity=0.9),
             customdata=gab[["jumlah", "lambat", "pos_terdekat"]],
             hovertemplate="<b>%{text}</b><br>Jarak ke %{customdata[2]}: %{x:.1f} km<br>"
