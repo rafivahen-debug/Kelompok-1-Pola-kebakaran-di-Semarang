@@ -173,7 +173,7 @@ h1, h2, h3, h4 {letter-spacing: -0.015em; font-weight: 700 !important;}
 .kb-kartu .sub {font-size:0.8rem; color:#8C8279; margin-top:0.4rem;}
 
 /* Judul bagian */
-.kb-bagian {display:flex; align-items:flex-end; gap:0.7rem; margin:0.6rem 0 0.3rem 0;}
+.kb-bagian {display:flex; align-items:center; gap:0.7rem; margin:0.6rem 0 0.3rem 0;}
 .kb-bagian .garis {width:6px; height:30px; border-radius:4px; background:linear-gradient(180deg,#FF7A45,#B4321F);}
 .kb-bagian h3 {margin:0 !important; padding:0 !important; font-size:1.35rem;}
 .kb-bagian .sub {color:#8C8279; font-size:0.9rem; margin-left:auto;}
@@ -207,7 +207,25 @@ h1, h2, h3, h4 {letter-spacing: -0.015em; font-weight: 700 !important;}
 [data-testid="stMetric"] {background:#FFFFFF; border:1px solid #EADFD3; border-radius:16px; padding:0.8rem 1rem;
   box-shadow:0 6px 20px rgba(60,30,20,0.05);}
 [data-testid="stExpander"] details {background:#FFFFFF; border-radius:14px;}
+/* Layar HP/tablet kecil: paksa kolom menumpuk ke bawah (tidak bergantung pada versi Streamlit) */
 @media (max-width: 760px) {
+  [data-testid="stMainBlockContainer"] {padding-top: 3.8rem !important; padding-left: 0.9rem !important;
+    padding-right: 0.9rem !important;}
+  [data-testid="stHorizontalBlock"] {flex-wrap: wrap !important; flex-direction: row !important; gap: 0.75rem !important;}
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+  [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+    flex: 1 1 100%% !important; width: 100%% !important; min-width: 100%% !important; max-width: 100%% !important;}
+  /* baris kartu angka (container dengan key "kpi_...") dan tautan halaman: dua per baris */
+  [class*="st-key-kpi"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+  [class*="st-key-kpi"] [data-testid="stHorizontalBlock"] > [data-testid="column"],
+  [class*="st-key-panel_jelajahi"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+  [class*="st-key-panel_jelajahi"] [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+    flex: 1 1 calc(50%% - 0.5rem) !important; width: calc(50%% - 0.5rem) !important;
+    min-width: calc(50%% - 0.5rem) !important; max-width: none !important;}
+  [data-testid="stButtonGroup"] > div {flex-wrap: wrap !important; overflow-x: visible !important; row-gap: 0.4rem;}
+  .kb-kartu {padding: 0.85rem 0.9rem;} .kb-kartu .angka {font-size: 1.55rem;} .kb-kartu .label {font-size: 0.8rem;}
+  .kb-kartu .lencana {width: 28px; height: 28px;} .kb-bagian .sub {display: none;}
+  .kb-temuan .nomor {font-size: 2.6rem;}
   .kb-hero {padding:1.6rem 1.3rem;} .kb-hero .isi {max-width:100%%;} .kb-hero h1 {font-size:2.2rem;}
   .kb-hero .seni {position:relative; width:100%%; transform:none; right:0; top:0; margin-top:1rem; opacity:0.9;}
   .kb-banner .isi {max-width:100%%;} .kb-banner .seni {display:none;} .kb-banner .judul {font-size:1.55rem;}
@@ -302,5 +320,6 @@ def kartu(angka: str, label: str, sub: str = "", aksen: str = "merah", ikon_nama
 def catatan_data():
     st.caption(
         "Sumber: BPS Kota Semarang (sumber asli Damkar Kota Semarang). Penduduk hanya tersedia untuk 2025, "
-        "jadi angka per 100 ribu penduduk 2021–2024 adalah perkiraan."
+        "jadi angka per 100 ribu penduduk 2021–2024 adalah perkiraan. Angka 2021–2022 jauh lebih rendah daripada "
+        "2023–2025 dan mungkin dipengaruhi perbedaan cara pencatatan, jadi kenaikannya belum tentu kenaikan murni."
     )
