@@ -34,6 +34,12 @@ KOLOM_KECAMATAN = [
     "kepadatan_jiwa_per_km2",
     "kebakaran_per_100rb_penduduk",
     "persen_lebih_15_menit",
+    # kolom turunan untuk peta dan profil kecamatan
+    "peringkat_jumlah",
+    "peringkat_per_100rb",
+    "perubahan_jumlah",
+    "kota_per_100rb",
+    "selisih_vs_kota_per_100rb",
 ]
 
 KOLOM_KOTA = [
@@ -78,7 +84,31 @@ def olah_kecamatan() -> pd.DataFrame:
         df["tertangani_lebih_15_menit"], df["jumlah_kebakaran"]
     )
 
+    df = tambah_kolom_turunan(df)
     return df[KOLOM_KECAMATAN].sort_values(["tahun", "kecamatan"]).reset_index(drop=True)
+
+
+def tambah_kolom_turunan(df: pd.DataFrame) -> pd.DataFrame:
+    """Kolom bantu untuk peta dan profil kecamatan.
+
+    - peringkat_jumlah / peringkat_per_100rb: 1 = tertinggi di tahun itu (nilai sama -> peringkat sama).
+    - perubahan_jumlah: selisih jumlah kebakaran dengan tahun sebelumnya; 2021 diisi 0
+      karena tidak ada tahun pembanding.
+    - kota_per_100rb: kebakaran per 100 ribu penduduk untuk seluruh kota pada tahun itu.
+    - selisih_vs_kota_per_100rb: per 100 ribu kecamatan dikurangi angka kota (positif = di atas kota).
+    """
+    df = df.sort_values(["kecamatan", "tahun"]).copy()
+    per_tahun = df.groupby("tahun")
+    df["peringkat_jumlah"] = per_tahun["jumlah_kebakaran"].rank(method="min", ascending=False).astype(int)
+    df["peringkat_per_100rb"] = (
+        per_tahun["kebakaran_per_100rb_penduduk"].rank(method="min", ascending=False).astype(int)
+    )
+    df["perubahan_jumlah"] = df.groupby("kecamatan")["jumlah_kebakaran"].diff().fillna(0).astype(int)
+    kota = per_tahun[["jumlah_kebakaran", "jumlah_penduduk"]].sum()
+    kota_rate = (kota["jumlah_kebakaran"] / kota["jumlah_penduduk"] * 100_000).round(2)
+    df["kota_per_100rb"] = df["tahun"].map(kota_rate)
+    df["selisih_vs_kota_per_100rb"] = (df["kebakaran_per_100rb_penduduk"] - df["kota_per_100rb"]).round(2)
+    return df
 
 
 def olah_kota(kecamatan: pd.DataFrame) -> pd.DataFrame:

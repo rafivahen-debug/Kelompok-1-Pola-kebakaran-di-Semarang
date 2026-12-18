@@ -5,3 +5,6 @@ venv/
 .ipynb_checkpoints/
 .DS_Store
 .streamlit/secrets.toml
+
+# File mentah peta (diunduh otomatis oleh src/buat_peta.py)
+data/raw/peta/
