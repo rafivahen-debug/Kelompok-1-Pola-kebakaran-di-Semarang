@@ -49,21 +49,22 @@ else:
 st.markdown(kalimat)
 
 # ---- Kartu angka
-c1, c2, c3, c4 = st.columns(4)
-with c1:
-    kartu(fmt_int(r["jumlah_kebakaran"]), f"Kebakaran {tahun}",
-          f"{fmt_tanda(r['perubahan_jumlah'])} dari {tahun - 1}" if tahun > semua_tahun[0] else "Tahun pertama data",
-          "merah", "local_fire_department")
-with c2:
-    kartu(f"{int(r['peringkat_jumlah'])} / 16", "Peringkat jumlah kejadian",
-          f"Peringkat per 100 ribu penduduk: {int(r['peringkat_per_100rb'])} / 16", "arang", "leaderboard")
-with c3:
-    kartu(fmt_dec(r["kebakaran_per_100rb_penduduk"], 2), "Per 100 ribu penduduk",
-          f"{fmt_tanda(r['selisih_vs_kota_per_100rb'], 2)} dibanding kota ({fmt_dec(r['kota_per_100rb'], 2)})",
-          "jingga", "groups")
-with c4:
-    kartu(f"{fmt_dec(persen(r['tertangani_lebih_15_menit'], r['jumlah_kebakaran']))}%", "Tertangani > 15 menit",
-          f"{fmt_int(r['tertangani_lebih_15_menit'])} dari {fmt_int(r['jumlah_kebakaran'])} kejadian", "biru", "timer")
+with st.container(key="kpi_profil"):
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        kartu(fmt_int(r["jumlah_kebakaran"]), f"Kebakaran {tahun}",
+              f"{fmt_tanda(r['perubahan_jumlah'])} dari {tahun - 1}" if tahun > semua_tahun[0] else "Tahun pertama data",
+              "merah", "local_fire_department")
+    with c2:
+        kartu(f"{int(r['peringkat_jumlah'])} / 16", "Peringkat jumlah kejadian",
+              f"Peringkat per 100 ribu penduduk: {int(r['peringkat_per_100rb'])} / 16", "arang", "leaderboard")
+    with c3:
+        kartu(fmt_dec(r["kebakaran_per_100rb_penduduk"], 2), "Per 100 ribu penduduk",
+              f"{fmt_tanda(r['selisih_vs_kota_per_100rb'], 2)} dibanding kota ({fmt_dec(r['kota_per_100rb'], 2)})",
+              "jingga", "groups")
+    with c4:
+        kartu(f"{fmt_dec(persen(r['tertangani_lebih_15_menit'], r['jumlah_kebakaran']))}%", "Tertangani > 15 menit",
+              f"{fmt_int(r['tertangani_lebih_15_menit'])} dari {fmt_int(r['jumlah_kebakaran'])} kejadian", "biru", "timer")
 
 st.write("")
 kiri, kanan = st.columns([1.6, 1], gap="large")
