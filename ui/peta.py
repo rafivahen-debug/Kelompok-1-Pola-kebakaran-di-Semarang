@@ -26,8 +26,12 @@ def _bentuk():
                 ys += [c[1] for c in ring] + [None]
         nama = f["properties"]["kecamatan"]
         hasil[nama] = (xs, ys)
-        label[nama] = (f["properties"]["lon_label"], f["properties"]["lat_label"])
+        label[nama] = LABEL_GESER.get(nama, (f["properties"]["lon_label"], f["properties"]["lat_label"]))
     return hasil, label
+
+
+# Label yang digeser (masih di dalam kecamatannya) supaya tidak menempel pada titik Pos Barito
+LABEL_GESER = {"Semarang Timur": (110.43507, -6.97293), "Gayamsari": (110.44764, -6.99267)}
 
 
 # Kecamatan kecil di pusat kota: label dua baris supaya tidak bertumpuk
@@ -89,7 +93,7 @@ def _tambah_pos(fig: go.Figure, pos: pd.DataFrame, pos_aktif: str | None):
         selected=dict(marker=dict(opacity=1)), unselected=dict(marker=dict(opacity=1)),
         showlegend=False,
     )
-    fig.add_scatter(x=[None], y=[None], mode="markers", name="Pos Damkar (klik untuk alamat)", hoverinfo="skip",
+    fig.add_scatter(x=[None], y=[None], mode="markers", name="Pos Damkar", hoverinfo="skip",
                     marker=dict(size=12, color="#1E1A17", line=dict(color="#FFFFFF", width=2)), showlegend=True)
     fig.update_layout(legend=dict(orientation="h", x=0.01, y=0.99, xanchor="left", yanchor="top",
                                   bgcolor="rgba(255,255,255,0.85)", bordercolor="#EADFD3", borderwidth=1,
